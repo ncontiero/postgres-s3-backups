@@ -20,13 +20,12 @@ WORKDIR /app
 ARG PG_VERSION="18"
 
 RUN case "$PG_VERSION" in \
-      14|15|16|17|18) ;; \
-      *) echo "Unsupported PostgreSQL version: $PG_VERSION (expected 14-18)." >&2; exit 1 ;; \
+      ''|*[!0-9]*) echo "Invalid PostgreSQL major version: $PG_VERSION (expected a numeric major version, e.g. 18)." >&2; exit 1 ;; \
     esac && \
     apt-get update && \
     apt-get install -y --no-install-recommends ca-certificates postgresql-common && \
     yes "" | /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh && \
-    apt-get install -y --no-install-recommends postgresql-client-${PG_VERSION} && \
+    apt-get install -y --no-install-recommends "postgresql-client-${PG_VERSION}" && \
     apt-get purge -y --auto-remove postgresql-common && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*

@@ -20,7 +20,7 @@ A simple utility to back up Postgres databases to S3-compatible services, built 
 Before you begin, ensure you have met the following requirements:
 
 - You have installed [Bun](https://bun.com) 1.4 or later.
-- You have a working [PostgreSQL](https://www.postgresql.org) database and a compatible `pg_dump` client. The Docker image supports PostgreSQL clients 14 through 18.
+- You have a working [PostgreSQL](https://www.postgresql.org) database and a compatible `pg_dump` client. The Docker image supports any PostgreSQL major version available in the official PGDG APT repository.
 - You have an S3-compatible storage service and your credentials.
 - Or, you have [Docker](https://www.docker.com) installed to run the utility in a containerized environment.
 
@@ -90,7 +90,7 @@ To use a different supported PostgreSQL client version, pass it while building t
 docker build --build-arg PG_VERSION=17 -t postgres-s3-backups .
 ```
 
-`PG_VERSION` accepts versions 14 through 18 and defaults to `18`. Prefer the client version that matches your PostgreSQL server.
+`PG_VERSION` accepts any PostgreSQL major version available in the official PGDG APT repository (e.g. `17`, `18`, `19`) and defaults to `18`. Prefer the client version that matches your PostgreSQL server.
 
 Then, you can run the backup utility using the following command. Remember to replace the placeholder values with your actual environment variables.
 
