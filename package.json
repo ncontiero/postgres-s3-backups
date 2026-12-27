@@ -10,7 +10,7 @@
   "license": "MIT",
   "module": "src/index.ts",
   "scripts": {
-    "build": "bun build --compile --minify --sourcemap src/index.ts --outfile postgres-s3-backup",
+    "build": "bun build --compile --trim --minify --sourcemap src/index.ts --outfile postgres-s3-backup",
     "start": "bun run src/index.ts",
     "test": "bun test",
     "lint": "eslint .",
