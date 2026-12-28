@@ -19,7 +19,7 @@ A simple utility to back up Postgres databases to S3-compatible services, built 
 
 Before you begin, ensure you have met the following requirements:
 
-- You have installed [Bun](https://bun.com) 1.4 or later.
+- You have installed [Bun](https://bun.com) 1.4.3 or later. Earlier 1.4 releases can hang or run out of memory when uploading large backups.
 - You have a working [PostgreSQL](https://www.postgresql.org) database and a compatible `pg_dump` client. The Docker image supports any PostgreSQL major version available in the official PGDG APT repository.
 - You have an S3-compatible storage service and your credentials.
 - Or, you have [Docker](https://www.docker.com) installed to run the utility in a containerized environment.
