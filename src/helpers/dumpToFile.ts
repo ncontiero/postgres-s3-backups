@@ -1,6 +1,7 @@
 import { env } from "../env";
 import { formatFileSize } from "../utils/formatFileSize";
 import { logger } from "../utils/logger";
+import { parseBackupOptions } from "../utils/parseBackupOptions";
 import { prepareDatabaseConnection } from "../utils/prepareDatabaseConnection";
 
 export async function dumpToFile(filePath: string) {
@@ -12,8 +13,7 @@ export async function dumpToFile(filePath: string) {
   const pgDumpArgs = [`--dbname=${connectionString}`];
 
   if (env.BACKUP_OPTIONS) {
-    const extraOptions = env.BACKUP_OPTIONS.split(" ");
-    pgDumpArgs.push(...extraOptions);
+    pgDumpArgs.push(...parseBackupOptions(env.BACKUP_OPTIONS));
   }
 
   pgDumpArgs.push("--format=tar");

@@ -98,6 +98,13 @@ Then, you can run the backup utility using the following command. Remember to re
 docker run --env-file .env postgres-s3-backups
 ```
 
+## Backup Options
+
+`BACKUP_OPTIONS` is split on spaces. Use quotes for values that contain spaces:
+
+- Double quotes are passed on to `pg_dump`, which uses them for case-sensitive names and names with spaces: `--exclude-table="My Table"`.
+- Single quotes only group text and are removed.
+
 ## Retention
 
 When `BACKUP_RETENTION_DAYS` is set, only files created by this utility with the configured `BACKUP_FILE_PREFIX` are deleted, i.e. files named `<prefix>-<timestamp>.tar.gz` (or `.sql.gz`, used by older versions). Other files in the bucket, including renamed backups, are kept.
