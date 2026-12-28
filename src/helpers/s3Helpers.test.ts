@@ -94,11 +94,11 @@ describe("deleteOldBackups", () => {
       {
         contents: [
           {
-            key: "backup-old.tar.gz",
+            key: "backup-2026-01-01T00-00-00-000Z.tar.gz",
             lastModified: new Date(now - 2 * 24 * 60 * 60 * 1000),
           },
           {
-            key: "backup-current.tar.gz",
+            key: "backup-2026-01-02T00-00-00-000Z.tar.gz",
             lastModified: new Date(now),
           },
         ],
@@ -115,20 +115,51 @@ describe("deleteOldBackups", () => {
 
     expect(list).toHaveBeenCalledTimes(2);
     expect(list).toHaveBeenNthCalledWith(1, {
-      prefix: "backup",
+      prefix: "backup-",
       continuationToken: undefined,
     });
     expect(list).toHaveBeenNthCalledWith(2, {
-      prefix: "backup",
+      prefix: "backup-",
       continuationToken: "next-page",
     });
     expect(deleteObject).toHaveBeenCalledTimes(1);
-    expect(deleteObject).toHaveBeenCalledWith("backup-old.tar.gz");
+    expect(deleteObject).toHaveBeenCalledWith(
+      "backup-2026-01-01T00-00-00-000Z.tar.gz",
+    );
+  });
+
+  test("keeps expired files that do not belong to this backup", async () => {
+    testEnvironment.BUCKET_SUBFOLDER = "postgres";
+    const lastModified = new Date(0);
+    listResponses.push({
+      contents: [
+        {
+          key: "postgres/backup-2026-01-01T00-00-00-000Z.tar.gz",
+          lastModified,
+        },
+        {
+          key: "postgres/backup-staging-2026-01-01T00-00-00-000Z.tar.gz",
+          lastModified,
+        },
+        { key: "postgres/backup-notes.txt", lastModified },
+      ],
+      isTruncated: false,
+    });
+
+    await deleteOldBackups();
+
+    expect(list).toHaveBeenCalledWith({
+      prefix: "postgres/backup-",
+      continuationToken: undefined,
+    });
+    expect(deleteObject.mock.calls).toEqual([
+      ["postgres/backup-2026-01-01T00-00-00-000Z.tar.gz"],
+    ]);
   });
 
   test("skips a backup without lastModified metadata", async () => {
     listResponses.push({
-      contents: [{ key: "backup-without-date.tar.gz" }],
+      contents: [{ key: "backup-2026-01-01T00-00-00-000Z.tar.gz" }],
       isTruncated: false,
     });
 

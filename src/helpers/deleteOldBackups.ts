@@ -1,5 +1,6 @@
 import { env } from "../env";
 import { s3Client } from "../lib/s3";
+import { isBackupFileName } from "../utils/backupFileName";
 import { logger } from "../utils/logger";
 
 export async function deleteOldBackups() {
@@ -12,9 +13,8 @@ export async function deleteOldBackups() {
     `Checking for backups older than ${env.BACKUP_RETENTION_DAYS} days...`,
   );
 
-  const prefix = env.BUCKET_SUBFOLDER
-    ? `${env.BUCKET_SUBFOLDER}/${env.BACKUP_FILE_PREFIX}`
-    : env.BACKUP_FILE_PREFIX;
+  const folder = env.BUCKET_SUBFOLDER ? `${env.BUCKET_SUBFOLDER}/` : "";
+  const prefix = `${folder}${env.BACKUP_FILE_PREFIX}-`;
 
   let continuationToken: string | undefined;
 
@@ -33,6 +33,13 @@ export async function deleteOldBackups() {
 
     if (response.contents) {
       for (const file of response.contents) {
+        // The prefix also matches unrelated files, such as the backups of
+        // another database that uses the prefix "<prefix>-staging".
+        const fileName = file.key.slice(folder.length);
+        if (!isBackupFileName(fileName, env.BACKUP_FILE_PREFIX)) {
+          continue;
+        }
+
         if (!file.lastModified) {
           logger.warn(
             `Backup ${file.key} is missing lastModified property, skipping.`,

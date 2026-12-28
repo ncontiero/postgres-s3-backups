@@ -98,6 +98,12 @@ Then, you can run the backup utility using the following command. Remember to re
 docker run --env-file .env postgres-s3-backups
 ```
 
+## Retention
+
+When `BACKUP_RETENTION_DAYS` is set, only files created by this utility with the configured `BACKUP_FILE_PREFIX` are deleted, i.e. files named `<prefix>-<timestamp>.tar.gz` (or `.sql.gz`, used by older versions). Other files in the bucket, including renamed backups, are kept.
+
+When backing up several databases to the same bucket, use a different `BACKUP_FILE_PREFIX` or `BUCKET_SUBFOLDER` for each one. Databases that share both also share the retention policy.
+
 ## Failure Behavior
 
 - A dump, archive validation or upload failure fails the current backup. In single-shot mode, the process exits with status `1`; in scheduled mode, the error is logged and future executions remain scheduled.

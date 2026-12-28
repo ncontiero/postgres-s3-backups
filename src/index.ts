@@ -4,6 +4,7 @@ import { env } from "./env";
 import { deleteOldBackups } from "./helpers/deleteOldBackups";
 import { dumpToFile } from "./helpers/dumpToFile";
 import { uploadToS3 } from "./helpers/uploadToS3";
+import { createBackupFileName } from "./utils/backupFileName";
 import { cleanupTemporaryFile } from "./utils/cleanupTemporaryFile";
 import { logger } from "./utils/logger";
 
@@ -11,9 +12,7 @@ async function runBackup() {
   logger.info("Starting backup...");
   logger.break();
 
-  const date = new Date().toISOString();
-  const timestamp = date.replaceAll(/[:.]/g, "-");
-  const fileName = `${env.BACKUP_FILE_PREFIX}-${timestamp}.tar.gz`;
+  const fileName = createBackupFileName(env.BACKUP_FILE_PREFIX, new Date());
   const filePath = path.join(os.tmpdir(), fileName);
 
   try {
